@@ -691,6 +691,24 @@ describe("Client is defined multiple times in apps.yml as client0000000000000000
   });
 });
 
+describe("Filtering groups", () => {
+  test("basic filtering for client00000000000000000000000013", async () => {
+    _event.client.metadata = {
+      groupsRegex: "restricted_.+",
+    };
+    _event.client.client_id = "client00000000000000000000000013";
+    _event.transaction.requested_scopes = ["email", "profile"];
+    _event.user.multifactor = ["duo"];
+    _event.user.email = "joe@mozilla.com";
+    _event.user.groups = ["a", "b", "c", "restricted_group_1"];
+    await onExecutePostLogin(_event, api);
+    expect(_event.transaction.redirect_uri).toEqual(undefined);
+    expect(_idToken["https://sso.mozilla.com/claim/groups"]).toStrictEqual([
+      "restricted_group_1",
+    ]);
+  });
+});
+
 describe("Clients declaring step_up", () => {
   const ldap = {
     id: "con_qVLhpUZQxluxX5kN",
