@@ -90,19 +90,23 @@ const fixup_needed = (scope) => {
 
 // Sometimes we need to add custom claims to the various tokens we hand
 // out.
-const groupsSetCustomClaims = (api, client_id, scopes, groups) => {
+const groupsSetCustomClaims = (api, clientId, scopes, groups, appMetadata) => {
   // If the only scopes requested are neither profile nor any scope beginning with
   // https:// then do not overload with custom claims
   if (!scopes.some(fixup_needed)) {
     return;
   }
   console.log(
-    `Client ${client_id} requested ${scopes}, therefore adding custom claims`
+    `Client ${clientId} requested ${scopes}, therefore adding custom claims`
   );
   api.idToken.setCustomClaim("email_aliases", undefined);
   api.idToken.setCustomClaim("dn", undefined);
   api.idToken.setCustomClaim("organizationUnits", undefined);
-  api.idToken.setCustomClaim(`${NAMESPACE}/groups`, groups);
+  const groupsRegex = new RegExp(appMetadata.groupsRegex ?? ".+");
+  api.idToken.setCustomClaim(
+    `${NAMESPACE}/groups`,
+    groups.filter((g) => g.match(groupsRegex))
+  );
 };
 
 exports.onExecutePostLogin = async (event, api) => {
@@ -588,7 +592,13 @@ exports.onExecutePostLogin = async (event, api) => {
       // Set groups, AAI, and AAL claims in idToken
       api.idToken.setCustomClaim(`${NAMESPACE}/AAI`, decision.aai);
       api.idToken.setCustomClaim(`${NAMESPACE}/AAL`, decision.trust);
-      groupsSetCustomClaims(api, event.client.client_id, scopes, groups);
+      groupsSetCustomClaims(
+        api,
+        event.client.client_id,
+        scopes,
+        groups,
+        event.client.metadata
+      );
       return;
     }
 

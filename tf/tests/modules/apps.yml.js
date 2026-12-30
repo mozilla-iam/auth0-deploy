@@ -108,6 +108,16 @@ apps:
       matching_groups:
       - fakegroup2
       required_indicator: ROAMAUTH
+- application:
+    AAL: MEDIUM
+    authorized_groups:
+    - restricted_group_1
+    - restricted_group_2
+    - restricted_group_3
+    - restricted_group_5
+    - restricted_group_10
+    authorized_users: []
+    client_id: client00000000000000000000000013
 `;
     return appsYaml;
   },
